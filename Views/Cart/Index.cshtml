@@ -1,0 +1,430 @@
+﻿@model List<GiftLab.ViewModels.CartItemViewModel>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+@{
+    var totalPrice = Model.Sum(x => x.Price * x.Quantity);
+}
+
+<style>
+    .cart-title {
+        font-size: 28px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .cart-empty {
+        text-align: center;
+        font-size: 18px;
+        color: #777;
+        margin-top: 40px;
+    }
+
+    .cart-table {
+        width: 500px;
+        border-collapse: collapse;
+        background: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+
+        .cart-table th {
+            background: #f8f9fb;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .cart-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    .cart-product {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .cart-product img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+    .cart-product-name {
+        font-weight: 500;
+    }
+
+    .cart-price {
+        color: #e53935;
+        font-weight: 600;
+    }
+
+    .cart-qty input {
+        width: 70px;
+        padding: 6px;
+        text-align: center;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        outline: none;
+    }
+
+        .cart-qty input:focus {
+            border-color: #6c63ff;
+        }
+
+    .cart-remove-btn {
+        background: #ffebee;
+        color: #c62828;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+        .cart-remove-btn:hover {
+            background: #ffcdd2;
+        }
+
+    {
+        display: none;
+    }
+
+    .cart-table tr {
+        display: block;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .cart-table td {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 15px;
+    }
+
+        .cart-table td::before {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .cart-table td:nth-child(1)::before {
+            content: "Sản phẩm";
+            margin-top: 25px;
+        }
+
+        .cart-table td:nth-child(2)::before {
+            content: "Giá";
+        }
+
+        .cart-table td:nth-child(3)::before {
+            content: "Số lượng";
+        }
+
+    }
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+    }
+
+    #checkoutModal {
+        display: none;
+    }
+    .checkout-modal {
+        background: #fff;
+        width: 420px;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        animation: fadeUp 0.25s ease;
+        /* display: none */
+    }
+
+        .checkout-modal h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+    .checkout-section {
+        margin-bottom: 15px;
+    }
+
+        .checkout-section label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .checkout-section textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            resize: none;
+        }
+
+    .payment-methods label {
+        display: block;
+        margin-bottom: 8px;
+        cursor: pointer;
+    }
+
+    .checkout-summary {
+        display: flex;
+        justify-content: space-between;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 20px 0;
+    }
+
+    .checkout-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        background: #eee;
+        cursor: pointer;
+    }
+
+    .btn-confirm {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(135deg,#ff8fab,#fb6f92);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+    }
+</style>
+
+
+<h2 class="cart-title">🛒 Giỏ hàng của bạn</h2>
+
+@if (!Model.Any())
+{
+    <p class="cart-empty">Giỏ hàng trống</p>
+}
+else
+{
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th style="width: 150px">Sản phẩm</th>
+                <th style="width: 150px">Giá</th>
+                <th style="width: 150px">Số lượng</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr data-product-id="@item.ProductId">
+                    <td>
+                        <div class="cart-product">
+                            <img src="@item.ImagePath" />
+                            <span class="cart-product-name">@item.ProductName</span>
+                        </div>
+                    </td>
+
+                    <td class="cart-price">
+                        @item.Price.ToString("N0") ₫
+                    </td>
+
+                    <td class="cart-qty">
+                        <input type="number"
+                               min="1"
+                               value="@item.Quantity"
+                               onchange="updateQty(@item.ProductId, this.value)" />
+                    </td>
+
+                    <td>
+                        <button class="cart-remove-btn"
+                                onclick="removeItem(@item.ProductId)">
+                            ❌ Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div style="margin-top:20px; text-align:right">
+        <h3>
+            Tổng cộng:
+            <span style="color:#e53935">
+                @totalPrice.ToString("N0") ₫
+            </span>
+        </h3>
+
+        <button class="btn-confirm" style="margin-top:10px" onclick="placeOrder()">
+            🧾 Tiến hành thanh toán
+        </button>
+    </div>
+
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="checkout-modal">
+            <h3>🧾 Thanh toán</h3>
+
+            <div class="checkout-section">
+                <label>Địa chỉ giao hàng</label>
+                <textarea id="shippingAddress" placeholder="Nhập địa chỉ giao hàng..."></textarea>
+            </div>
+
+            <div class="checkout-section">
+                <label>Phương thức thanh toán</label>
+                <div class="payment-methods">
+                    <label>
+                        <input type="radio" name="paymentMethod" value="COD" checked />
+                        Thanh toán khi nhận hàng (COD)
+                    </label>
+                    <label>
+                        <input type="radio" name="paymentMethod" value="MOMO" />
+                        Ví MoMo
+                    </label>
+                    <label>
+                        <input type="radio" name="paymentMethod" value="BANK" />
+                        Chuyển khoản ngân hàng
+                    </label>
+                </div>
+            </div>
+
+            <div class="checkout-summary">
+                <span>Tổng thanh toán:</span>
+                <b>@totalPrice.ToString("N0") ₫</b>
+            </div>
+
+
+            <div class="checkout-actions">
+                <button class="btn-cancel" onclick="closeCheckout()">Hủy</button>
+                <button class="btn-confirm" onclick="confirmOrder()">Xác nhận đặt hàng</button>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+<script>
+    function updateQty(productId, quantity) {
+
+        quantity = parseInt(quantity);
+        if (quantity < 1) quantity = 1;
+
+        fetch('/Cart/Update', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `productId=${productId}&quantity=${quantity}`
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Update failed');
+            return res.json();
+        })
+        .then(data => {
+            document.getElementById('cartCount').innerText = data.totalQuantity;
+        })
+        .catch(() => {
+            alert('Không thể cập nhật số lượng');
+        });
+    }
+
+    function removeItem(productId) {
+
+        if (!confirm('Xóa sản phẩm này khỏi giỏ hàng?')) return;
+
+        fetch('/Cart/Remove', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `productId=${productId}`
+        })
+        .then(res => {
+            if (!res.ok) throw new Error('Remove failed');
+            return res.json();
+        })
+        .then(data => {
+            document.querySelector(`tr[data-product-id="${productId}"]`).remove();
+            document.getElementById('cartCount').innerText = data.totalQuantity;
+
+            if (data.totalQuantity === 0) {
+                location.reload();
+            }
+        })
+        .catch(() => {
+            alert('Không thể xóa sản phẩm');
+        });
+    }
+</script>
+<script>
+    function placeOrder() {
+        document.getElementById('checkoutModal').style.display = 'flex';
+    }
+
+    function closeCheckout() {
+        document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function confirmOrder() {
+        const address = document.getElementById('shippingAddress').value.trim();
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+        if (!address) {
+            alert('Vui lòng nhập địa chỉ giao hàng');
+            return;
+        }
+
+        fetch('/Order/Place', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `address=${encodeURIComponent(address)}&paymentMethod=${paymentMethod}`
+        })
+        .then(res => {
+            if (!res.ok) throw new Error();
+            return res.json();
+        })
+        .then(data => {
+            alert('🎉 Đặt hàng thành công!');
+            window.location.href = '/Order/Success/' + data.orderId;
+        })
+        .then(res => {
+        if (res.status === 401) {
+            window.location.href = '/Account/Login';
+            return;
+        }
+        if (!res.ok) throw new Error();
+        return res.json();
+    })
+    .catch(() => {
+        // alert('Có lỗi xảy ra khi đặt hàng');
+    });
+
+    }
+</script>

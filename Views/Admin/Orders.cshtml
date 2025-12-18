@@ -1,0 +1,500 @@
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Orders";
+}
+
+<div class="container-fluid p-4 p-lg-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Đơn hàng</h1>
+            <p class="text-muted mb-0">Quản lý đơn hàng và giao dịch.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" 
+                    data-bs-toggle="tooltip" 
+                    title="Xuất dữ liệu">
+                <i class="bi bi-download icon-hover"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#filterOrderModal"
+                    title="Lọc">
+                <i class="bi bi-funnel icon-hover"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-lg-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon bg-primary bg-opacity-10 text-primary">
+                                <i class="bi bi-bag-check"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-muted">Tổng đơn hàng</h6>
+                            <h3 class="mb-0">1,852</h3>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> +12.5%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon bg-success bg-opacity-10 text-success">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-muted">Hoàn thành</h6>
+                            <h3 class="mb-0">1,245</h3>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> +8.2%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon bg-warning bg-opacity-10 text-warning">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-muted">Đang chờ</h6>
+                            <h3 class="mb-0">87</h3>
+                            <small class="text-danger">
+                                <i class="bi bi-arrow-down"></i> -2.1%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <div class="stats-icon bg-info bg-opacity-10 text-info">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="mb-0 text-muted">Doanh thu</h6>
+                            <h3 class="mb-0">₫54.3M</h3>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> +5.4%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <input type="text"
+                   name="Keyword"
+                   value="@ViewBag.Filter?.Keyword"
+                   class="form-control"
+                   placeholder="Tìm mã đơn, tên khách hàng, email..." />
+        </div>
+
+        <div class="col-md-3">
+            <select name="Status" class="form-select">
+                <option value="">-- Tất cả trạng thái --</option>
+                <option value="Pending">Đang chờ</option>
+                <option value="Processing">Đang xử lý</option>
+                <option value="Delivered">Đã nhận hàng</option>
+                <option value="Cancelled">Đã hủy</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Tìm
+            </button>
+        </div>
+
+        <div class="col-md-2">
+            <a href="/admin/orders" class="btn btn-outline-secondary w-100">
+                Reset
+            </a>
+        </div>
+    </form>
+
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title mb-0">Đơn hàng gần đây</h5>
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-primary active">Tất cả</button>
+                <button type="button" class="btn btn-outline-primary">Đang chờ</button>
+                <button type="button" class="btn btn-outline-primary">Hoàn thành</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Sản phẩm</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    @model List<AdminOrderViewModel>
+
+                    <tbody>
+                        @foreach (var o in Model)
+                        {
+                            <tr>
+                                <td><strong>#@o.OrderID</strong></td>
+                                <td>@o.CustomerName</td>
+                                <td>@o.ProductCount sản phẩm</td>
+                                <td>₫@o.TotalAmount.ToString("N0")</td>
+                                <td>
+                                    <span class="badge
+                @(o.Status == "Pending" ? "bg-success" :
+                  o.Status == "Completed" ? "bg-warning" :
+                  o.Status == "Cancelled" ? "bg-info" : "bg-secondary")">
+                                        @o.Status
+                                    </span>
+                                </td>
+                                <td>@o.OrderDate?.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info"
+                                            onclick="viewOrder(@o.OrderID)">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary"
+                                            onclick="openChangeStatus(@o.OrderID, '@o.Status')">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+            <!-- Pagination -->
+            <nav aria-label="Page navigation" class="mt-3">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" tabindex="-1">Trước</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- View Order Modal -->
+<div class="modal fade" id="viewOrderModal" tabindex="-1" aria-labelledby="viewOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewOrderModalLabel">
+                    <i class="bi bi-receipt me-2"></i>Chi tiết đơn hàng #<span id="viewOrderId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">Thông tin khách hàng</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td class="text-muted" style="width: 40%;">Tên:</td>
+                                <td><strong id="viewOrderCustomer"></strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Email:</td>
+                                <td id="viewEmailCustomer">customer@example.com</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Số điện thoại:</td>
+                                <td>+84 123 456 789</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Địa chỉ:</td>
+                                <td id="viewAddressCustomer">123 Đường ABC, Quận XYZ, TP.HCM</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-3">Thông tin đơn hàng</h6>
+                        <table class="table table-borderless">
+                            <tr>
+                                <td class="text-muted" style="width: 40%;">Mã đơn:</td>
+                                <td><strong id="viewOrderId2"></strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Ngày đặt:</td>
+                                <td id="viewOrderDate"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Trạng thái:</td>
+                                <td id="viewOrderStatus"></td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Phương thức thanh toán:</td>
+                                <td>Thanh toán khi nhận hàng</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <h6 class="text-muted mb-3">Sản phẩm trong đơn</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody id="viewOrderItems">
+                            <!-- Items will be populated by JavaScript -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Tạm tính:</strong></td>
+                                <td><strong id="viewOrderSubtotal"></strong></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Phí vận chuyển:</strong></td>
+                                <td><strong>₫30,000</strong></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Tổng cộng:</strong></td>
+                                <td><strong class="text-primary" id="viewOrderTotal"></strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-outline-primary">
+                    <i class="bi bi-printer me-2"></i>In hóa đơn
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Status Modal -->
+<div class="modal fade" id="changeStatusModal" tabindex="-1" aria-labelledby="changeStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changeStatusModalLabel">
+                    <i class="bi bi-arrow-repeat me-2"></i>Thay đổi trạng thái đơn hàng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="changeStatusOrderId">
+                <div class="mb-3">
+                    <label for="currentStatusDisplay" class="form-label">Trạng thái hiện tại</label>
+                    <input type="text" class="form-control" id="currentStatusDisplay" readonly>
+                </div>
+                <div class="mb-3">
+                    <label for="newStatus" class="form-label">Trạng thái mới <span class="text-danger">*</span></label>
+                    <select class="form-select" id="newStatus" required>
+                        <option value="">Chọn trạng thái...</option>
+                        <option value="1">Đang chờ xử lý</option>
+                        <option value="2">Đang xử lý</option>
+                        <option value="3">Đã giao hàng</option>
+                        <option value="4">Đã nhận hàng</option>
+                        <option value="5">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="statusNote" class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="statusNote" rows="3" placeholder="Thêm ghi chú về việc thay đổi trạng thái..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="changeStatusBtn">Cập nhật trạng thái</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Order Modal -->
+<div class="modal fade" id="filterOrderModal" tabindex="-1" aria-labelledby="filterOrderModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="filterOrderModalLabel">
+                    <i class="bi bi-funnel me-2"></i>Lọc đơn hàng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="filterOrderStatus" class="form-label">Trạng thái</label>
+                    <select class="form-select" id="filterOrderStatus">
+                        <option value="">Tất cả</option>
+                        <option value="Pending">Đang chờ</option>
+                        <option value="Processing">Đang xử lý</option>
+                        <option value="Shipped">Đã giao hàng</option>
+                        <option value="Delivered">Đã nhận hàng</option>
+                        <option value="Cancelled">Đã hủy</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="filterOrderDateFrom" class="form-label">Từ ngày</label>
+                    <input type="date" class="form-control" id="filterOrderDateFrom">
+                </div>
+                <div class="mb-3">
+                    <label for="filterOrderDateTo" class="form-label">Đến ngày</label>
+                    <input type="date" class="form-control" id="filterOrderDateTo">
+                </div>
+                <div class="mb-3">
+                    <label for="filterOrderAmountFrom" class="form-label">Từ số tiền (₫)</label>
+                    <input type="number" class="form-control" id="filterOrderAmountFrom" min="0" step="10000">
+                </div>
+                <div class="mb-3">
+                    <label for="filterOrderAmountTo" class="form-label">Đến số tiền (₫)</label>
+                    <input type="number" class="form-control" id="filterOrderAmountTo" min="0" step="10000">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" id="clearOrderFiltersBtn">Xóa bộ lọc</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" id="applyOrderFiltersBtn">Áp dụng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/admin/js/orders.js" asp-append-version="true"></script>
+}
+
+
+<script>
+        // XEM CHI TIẾT ĐƠN HÀNG
+    function viewOrder(orderId) {
+        fetch(`/admin/orders/detail/${orderId}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("viewOrderId").innerText = data.orderID;
+                document.getElementById("viewOrderId2").innerText = data.orderID;
+                document.getElementById("viewEmailCustomer").innerText = data.email;
+                document.getElementById("viewAddressCustomer").innerText = data.address;
+                document.getElementById("viewOrderCustomer").innerText = data.customerName;
+                document.getElementById("viewOrderDate").innerText =
+                    new Date(data.orderDate).toLocaleDateString();
+                document.getElementById("viewOrderStatus").innerText = data.status;
+
+                let itemsHtml = "";
+                data.items.forEach(i => {
+                    itemsHtml += `
+                    <tr>
+                        <td>${i.productName}</td>
+                        <td>${i.quantity}</td>
+                        <td>₫${i.price.toLocaleString()}</td>
+                        <td>₫${i.total.toLocaleString()}</td>
+                    </tr>`;
+                });
+
+                document.getElementById("viewOrderItems").innerHTML = itemsHtml;
+                document.getElementById("viewOrderSubtotal").innerText =
+                    "₫" + data.total.toLocaleString();
+                document.getElementById("viewOrderTotal").innerText =
+                    "₫" + data.total.toLocaleString();
+
+                new bootstrap.Modal("#viewOrderModal").show();
+            });
+    }
+
+    // MỞ MODAL ĐỔI TRẠNG THÁI
+    function openChangeStatus(orderId, currentStatus) {
+        document.getElementById("changeStatusOrderId").value = orderId;
+        document.getElementById("currentStatusDisplay").value = currentStatus;
+        new bootstrap.Modal("#changeStatusModal").show();
+    }
+
+    // CẬP NHẬT TRẠNG THÁI
+    document.getElementById("changeStatusBtn").addEventListener("click", () => {
+        const orderId = document.getElementById("changeStatusOrderId").value;
+        const statusId = document.getElementById("newStatus").value;
+        const note = document.getElementById("statusNote").value;
+
+        if (!statusId) {
+            alert("Vui lòng chọn trạng thái");
+            return;
+        }
+
+        fetch("/admin/orders/change-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `orderId=${orderId}&statusId=${statusId}&note=${note}`
+        })
+            .then(res => res.json())
+            .then(() => location.reload());
+    });
+</script>
+
+<script>
+    document.getElementById("applyOrderFiltersBtn")?.addEventListener("click", () => {
+        const params = new URLSearchParams();
+
+        const status = document.getElementById("filterOrderStatus").value;
+        const fromDate = document.getElementById("filterOrderDateFrom").value;
+        const toDate = document.getElementById("filterOrderDateTo").value;
+        const min = document.getElementById("filterOrderAmountFrom").value;
+        const max = document.getElementById("filterOrderAmountTo").value;
+
+        if (status) params.append("Status", status);
+        if (fromDate) params.append("FromDate", fromDate);
+        if (toDate) params.append("ToDate", toDate);
+        if (min) params.append("MinAmount", min);
+        if (max) params.append("MaxAmount", max);
+
+        window.location.href = "/admin/orders?" + params.toString();
+    });
+
+    document.getElementById("clearOrderFiltersBtn")?.addEventListener("click", () => {
+        window.location.href = "/admin/orders";
+    });
+</script>

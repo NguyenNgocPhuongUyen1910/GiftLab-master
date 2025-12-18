@@ -1,0 +1,88 @@
+﻿@model List<GiftLab.ViewModels.OrderDetailViewModel>
+
+<style>
+    .order-detail-wrapper {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .product-card {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        gap: 16px;
+        width: 650px;
+        margin-top: 20px;
+    }
+
+        .product-card img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+
+    .product-info {
+        flex: 1;
+    }
+
+    .product-name {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .product-meta {
+        color: #777;
+        font-size: 14px;
+    }
+
+    .product-total {
+        font-weight: 700;
+        color: #e53935;
+        font-size: 16px;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 12px 22px;
+        border-radius: 12px;
+        background: linear-gradient(135deg,#6c63ff,#7b73ff);
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+
+<div class="order-detail-wrapper">
+    <h2 class="cart-title">🧾 Chi tiết đơn hàng #@ViewBag.OrderId</h2>
+
+    @foreach (var item in Model)
+    {
+        <div class="product-card">
+            <img src="@item.Image" />
+
+            <div class="product-info">
+                <div class="product-name">@item.ProductName</div>
+                <div class="product-meta">
+                    Số lượng: @item.Quantity
+                </div>
+            </div>
+
+            <div class="product-total">
+                @item.Total.ToString("N0") ₫
+            </div>
+        </div>
+    }
+
+    <div style="text-align:center">
+        <a href="/Order/MyOrders" class="back-btn">
+            ⬅ Quay lại đơn hàng
+        </a>
+    </div>
+</div>

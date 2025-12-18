@@ -1,0 +1,99 @@
+﻿@model List<GiftLab.ViewModels.OrderListViewModel>
+
+<style>
+    .orders-wrapper {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .order-card {
+        margin-top: 30px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        display: grid;
+        grid-template-columns: 1fr 1.2fr 1fr 1fr auto;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .order-id {
+        font-weight: 700;
+        color: #6c63ff;
+    }
+
+    .order-price {
+        font-weight: 700;
+        color: #e53935;
+    }
+
+    .order-status {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        background: #e3f2fd;
+        color: #1976d2;
+        width: fit-content;
+    }
+
+    .order-btn {
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: linear-gradient(135deg,#ff8fab,#fb6f92);
+        color: white;
+        font-weight: 600;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+        .order-btn:hover {
+            opacity: .85;
+            transform: translateY(-1px);
+        }
+
+    .orders-empty {
+        text-align: center;
+        margin-top: 50px;
+        font-size: 18px;
+        color: #777;
+    }
+</style>
+
+<div class="orders-wrapper">
+    <h2 class="cart-title">📦 Đơn hàng của tôi</h2>
+
+    @if (!Model.Any())
+    {
+        <p class="orders-empty">Bạn chưa có đơn hàng nào</p>
+    }
+    else
+    {
+        @foreach (var o in Model)
+        {
+            <div class="order-card">
+                <div class="order-id">#@o.OrderID</div>
+
+                <div>
+                    <strong>Ngày đặt</strong><br />
+                    @o.OrderDate?.ToString("dd/MM/yyyy HH:mm")
+                </div>
+
+                <div class="order-price">
+                    @o.TotalAmount.ToString("N0") ₫
+                </div>
+
+                <div class="order-status">
+                    @o.Status
+                </div>
+
+                <a href="/Order/Details/@o.OrderID" class="order-btn">
+                    Xem chi tiết
+                </a>
+            </div>
+        }
+    }
+</div>

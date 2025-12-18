@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <!-- CSS chính -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- ================= HEADER ================= -->
+    <header class="gl-header">
+
+        <!-- ========== TOP BAR (SLIDER NGANG) ========== -->
+        <div class="gl-top-bar">
+            <div class="gl-slider-horizontal">
+                <div class="gl-slide">✨ CHÀO MỪNG BẠN ĐẾN VỚI GIFTLAB ✨ </div>
+                <div class="gl-slide">MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN HÀNG TỪ 300K</div>
+                <div class="gl-slide">GIẢM 20% CHO TOÀN BỘ SẢN PHẨM THUỘC BST MỚI RA MẮT</div>
+            </div>
+        </div>
+
+        <!-- ========== MAIN HEADER (ICONS + LOGO) ========== -->
+        <div class="gl-main-header">
+
+            <!-- Icons bên trái -->
+            <div class="gl-main-icons gl-main-icons-left">
+                <a href="#"><img src="~/images/fb-icon.png" class="gl-icon" alt="Facebook" /></a>
+                <a href="#"><img src="~/images/ig-icon.png" class="gl-icon" alt="Instagram" /></a>
+            </div>
+
+            <!-- Logo chính giữa -->
+            <div class="gl-logo-wrapper">
+                <a href="/">
+                    <img src="~/images/logo.png" class="gl-logo" alt="GiftLab" />
+                </a>
+            </div>
+
+            <!-- Icons bên phải -->
+            <div class="gl-main-icons gl-main-icons-right">
+                <a href="#"><img src="~/images/search-icon.png" class="gl-icon" alt="Tìm kiếm" /></a>
+                <a href="#"><img src="~/images/wishlist-icon.png" class="gl-icon" alt="Yêu thích" /></a>
+                
+                @if (Context.Session.GetInt32("AccountID") != null)
+                {
+                    <!-- Đơn hàng của tôi -->
+                    <a asp-controller="Order"
+                       asp-action="MyOrders"
+                       class="gl-order-icon"
+                       title="Đơn hàng của tôi">
+                        <i class="bi bi-box-seam" style="color: red; font-size: 20px; font-weight: 900"></i>
+                    </a>
+                }
+
+                <a asp-controller="Cart" asp-action="Index" class="gl-cart-icon">
+                    <img src="~/images/cart-icon.png" class="gl-icon" alt="Giỏ hàng" />
+                    <span id="cartCount" class="cart-count">0</span>
+                </a>
+
+
+                @if (Context.Session.GetInt32("AccountID") != null)
+                {
+                    <div class="gl-user-info">
+                        <span class="gl-hello">
+                            <a asp-controller="Account" asp-action="Profile">
+                                Xin chào @Context.Session.GetString("FullName")
+                            </a>
+                        </span>
+
+                        <a asp-controller="Account" asp-action="Logout" class="gl-logout">
+                            Đăng xuất
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">
+                        <img src="~/images/user-icon.png" class="gl-icon" alt="Đăng nhập" />
+                    </a>
+                }
+            </div>
+
+        </div>
+
+        <!-- ========== NAVIGATION MENU ========== -->
+        @{
+            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        }
+
+        <nav class="gl-nav">
+            <ul class="gl-nav-list">
+                <li>
+                    <a asp-controller="Home" asp-action="Index"
+                       class="@(currentController == "Home" ? "active" : "")">
+                        TRANG CHỦ
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="About" asp-action="Index"
+                       class="@(currentController == "About" ? "active" : "")">
+                        VỀ CHÚNG TÔI
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Shop" asp-action="Index"
+                       class="@(currentController == "Shop" ? "active" : "")">
+                        CỬA HÀNG
+                    </a>
+                </li>
+                <li>
+                    <a href="/cute-things"
+                       class="@(currentController == "CuteThings" ? "active" : "")">
+                        ĐIỀU NHỎ XINH
+                    </a>
+                </li>
+                <li>
+                    <a href="/support"
+                       class="@(currentController == "Support" ? "active" : "")">
+                        HỖ TRỢ
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+    </header>
+
+    <button id="scrollToTopBtn" title="Trở về đầu trang">
+        <img src="~/images/sttop.png" alt="Mũi tên lên" />
+    </button>
+
+    <!-- ================= NỘI DUNG TRANG ================= -->
+    <div class="gl-container">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="gl-footer">
+        <div class="gl-footer-container">
+
+            <!-- Cột 1: Logo + bản quyền -->
+            <div class="gl-footer-col logo-col">
+                <img src="~/images/Logo (bản viền trắng).png" class="gl-footer-logo" alt="GiftLab" />
+                <p class="gl-footer-copy">Bản quyền © GiftLab 2025</p>
+            </div>
+
+            <!-- Cột 2: Chính sách -->
+            <div class="gl-footer-col">
+                <h3>Chính sách</h3>
+                <ul>
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Chính sách đổi trả</a></li>
+                    <li><a href="#">Chính sách vận chuyển</a></li>
+                    <li><a href="#">Hướng dẫn mua hàng</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 3: Cửa hàng -->
+            <div class="gl-footer-col">
+                <h3>Cửa hàng</h3>
+                <ul>
+                    <li><a href="#">Len mềm</a></li>
+                    <li><a href="#">Đất màu</a></li>
+                    <li><a href="#">Hạt cườm</a></li>
+                    <li><a href="#">Bánh ngọt</a></li>
+                </ul>
+            </div>
+
+            <!-- Cột 4: Liên hệ -->
+            <div class="gl-footer-col">
+                <h3>Liên hệ</h3>
+                <ul class="gl-footer-contact">
+                    <li>📍 279 Nguyễn Trí Phương, P. Diên Hồng</li>
+                    <li>✉️ giftlab.store@gmail.com</li>
+                    <li>📞 +84 916 367 385</li>
+                </ul>
+            </div>
+
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var scrollButton = $("#scrollToTopBtn");
+        var scrollDistance = 300; // Khoảng cách cuộn để nút hiện
+
+        // 1. Logic hiển thị/ẩn nút khi cuộn
+        $(window).scroll(function () {
+            if ($(this).scrollTop() > scrollDistance) {
+                scrollButton.fadeIn(200); // Hiện nút với hiệu ứng mượt
+            } else {
+                scrollButton.fadeOut(200); // Ẩn nút với hiệu ứng mượt
+            }
+        });
+
+        // 2. Logic cuộn về đầu trang khi click
+        scrollButton.click(function () {
+            $('html, body').animate({
+                scrollTop: 0
+            }, 600);
+            return false;
+        });
+    });
+</script>
